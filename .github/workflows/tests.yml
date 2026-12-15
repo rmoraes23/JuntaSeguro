@@ -1,0 +1,19 @@
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências do núcleo
+        # docx2pdf e a interface só rodam no Windows; os testes cobrem core/.
+        run: pip install "pypdf>=5" cryptography "PyMuPDF>=1.24.10" "reportlab>=4.1" "Pillow>=10" pdf2docx pytest
+      - name: Rodar testes
+        run: pytest -q

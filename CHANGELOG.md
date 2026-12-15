@@ -8,6 +8,42 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ---
 
+## [4.0.0] — 2026-12-15
+
+### 🇧🇷 Português
+
+#### Adicionado
+- **Ocultar dados (LGPD):** apaga de verdade CPF, CNPJ, e-mail, telefone e termos livres do PDF, cobrindo com tarja preta.
+- **Limpar metadados:** remove autor, programa, datas, XMP, anexos, miniaturas e JavaScript.
+- **Imagens para PDF** e **PDF para imagens** (PNG ou JPG, 72/150/300 dpi).
+- **Girar e excluir páginas** por intervalo.
+- Busca de ferramentas na barra lateral (**Ctrl+K**, Enter abre a primeira).
+- Miniaturas da primeira página na fila de arquivos, com contagem de páginas e tamanho.
+- Testes automatizados do núcleo (`pytest`) e workflow de CI no GitHub Actions.
+
+#### Alterado
+- **Layout novo:** barra lateral grafite agrupada (Converter, Organizar, Proteger, Personalizar), cartões claros, um botão de ação que diz o que vai fazer ("Juntar 4 arquivos") e tema claro/escuro lembrado entre sessões.
+- Código dividido em `core/` (funções puras e testáveis) e `ui/` (interface). `main.py` virou só o ponto de entrada.
+- **Proteger PDF** agora usa **AES-256** (antes RC4, o padrão do pypdf) e pede confirmação da senha.
+- **Comprimir** no nível máximo também reduz a resolução das imagens e mostra quanto o arquivo diminuiu.
+- Histórico e preferências agora ficam em `%APPDATA%\SecureDoc` (antes ficavam na pasta temporária do `.exe` e se perdiam).
+- Nenhum resultado sobrescreve arquivo existente: o app cria `nome (2).pdf`.
+
+#### Corrigido
+- **Juntar PDFs** quebrava em instalações novas (`PdfMerger` não existe no pypdf 5+).
+- **Marca d'água** e **Numerar páginas** quebravam no pypdf 7.
+- **Comprimir** dependia do PyMuPDF, que faltava no `requirements.txt`.
+- **Arrastar e soltar** nunca funcionava: a janela não inicializava o tkdnd.
+- O título da tela de cada ferramenta de PDF mostrava `['.pdf']` no lugar do ícone.
+
+### 🇺🇸 English
+
+- **Added:** LGPD redaction, metadata scrubbing, images ↔ PDF, rotate/delete pages, Ctrl+K tool search, page thumbnails, `pytest` suite and CI.
+- **Changed:** new grouped layout; code split into `core/` and `ui/`; AES-256 encryption; stronger "extreme" compression; history moved to `%APPDATA%\SecureDoc`; outputs never overwrite existing files.
+- **Fixed:** merge on pypdf 5+, watermark and page numbers on pypdf 7, missing PyMuPDF dependency, drag and drop never enabled.
+
+---
+
 ## [3.1.0] — 2026-07-12
 
 ### 🇺🇸 English
