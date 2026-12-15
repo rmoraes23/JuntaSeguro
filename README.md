@@ -81,10 +81,16 @@ Conversores online de documentos exigem que você **faça upload dos seus arquiv
 | Converter | **PDF para Word** | `.pdf` → `.docx` editável |
 | Converter | **Imagens para PDF** *(novo)* | Junte fotos e digitalizações em um PDF, na ordem que quiser |
 | Converter | **PDF para imagens** *(novo)* | Cada página vira PNG ou JPG (72, 150 ou 300 dpi) |
+| Converter | **Tabelas para Excel** *(novo)* | Copia as tabelas do PDF para um `.xlsx`, uma aba por tabela, com números de verdade |
+| Converter | **PDF/A** *(novo)* | Converte para PDF/A-2b, formato de arquivamento de longo prazo (precisa do Ghostscript) |
+| Converter | **OCR** *(novo)* | Torna PDFs escaneados pesquisáveis, em português e inglês (precisa do Tesseract) |
 | Organizar | **Juntar PDFs** | Una vários PDFs, com miniaturas e reordenação |
 | Organizar | **Extrair páginas** | Novo PDF só com as páginas escolhidas (`1-3, 5, 8-10`) |
 | Organizar | **Girar e excluir páginas** *(novo)* | Corrija páginas de lado e remova as que sobram |
 | Organizar | **Comprimir PDF** | Três níveis; o máximo também reduz a resolução das imagens |
+| Organizar | **Comparar PDFs** *(novo)* | Relatório lado a lado com o que saiu (vermelho) e o que entrou (verde) |
+| Organizar | **Processar pasta inteira** *(novo)* | Comprimir, limpar metadados, PDF/A, OCR ou converter Word/PDF em todos os arquivos de uma pasta e subpastas |
+| Proteger | **Assinar digitalmente** *(novo)* | Assinatura PAdES com certificado A1 (`.pfx`) da ICP-Brasil, com selo visível opcional |
 | Proteger | **Proteger com senha** | Criptografia **AES-256** com confirmação de senha |
 | Proteger | **Ocultar dados (LGPD)** *(novo)* | Apaga de verdade CPF, CNPJ, e-mail, telefone e termos livres, com tarja preta |
 | Proteger | **Limpar metadados** *(novo)* | Remove autor, programa, datas, anexos e scripts escondidos |
@@ -117,7 +123,12 @@ Se você quer apenas usar o programa sem precisar instalar o Python ou configura
 3. Salve em qualquer pasta do seu computador e dê um **clique duplo** para abrir!
 
 > [!NOTE]
-> A conversão de **WORD ➔ PDF** requer que o Microsoft Word esteja instalado no seu Windows. Já a conversão de **PDF ➔ WORD** funciona de forma totalmente autônoma.
+> Três ferramentas usam programas gratuitos que precisam estar instalados no Windows (todos funcionam offline):
+> - **Word para PDF:** Microsoft Word.
+> - **OCR:** [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki), marcando o idioma Português na instalação.
+> - **PDF/A:** [Ghostscript](https://ghostscript.com/releases/gsdnld.html).
+>
+> O resto funciona sozinho, inclusive PDF para Word e a assinatura com certificado A1.
 
 ---
 
@@ -160,6 +171,8 @@ O arquivo `.exe` será gerado automaticamente dentro da pasta `dist/`.
 | `pypdf` + `cryptography` | Juntar, extrair, girar e criptografar (AES-256) |
 | `PyMuPDF` | Comprimir, miniaturas, ocultar dados, metadados e PDF → imagens |
 | `reportlab` | Marca d'água e numeração |
+| `pyHanko` | Assinatura digital PAdES |
+| `openpyxl` | Planilhas Excel |
 | `Pillow` | Imagens → PDF e miniaturas |
 | `tkinterdnd2` | Arrastar e soltar arquivos |
 
@@ -174,7 +187,12 @@ SecureDocConverter/
 │   ├── convert.py     # Word ↔ PDF, imagens ↔ PDF
 │   ├── pages.py       # Intervalos, extrair, girar e excluir páginas
 │   ├── pdf_ops.py     # Juntar, comprimir, senha, metadados, marca d'água, numeração
-│   └── redact.py      # Ocultação de dados sensíveis (LGPD)
+│   ├── redact.py      # Ocultação de dados sensíveis (LGPD)
+│   ├── sign.py        # Assinatura digital com certificado A1 (pyHanko)
+│   ├── ocr.py         # OCR com Tesseract
+│   ├── compare.py     # Comparação de versões
+│   ├── pdfa.py        # PDF/A com Ghostscript
+│   └── tables.py      # Tabelas para Excel
 ├── ui/                # Interface customtkinter
 │   ├── app.py         # Janela, barra lateral, telas de ferramenta, histórico
 │   ├── tools.py       # Catálogo de ferramentas (textos, opções e execução)

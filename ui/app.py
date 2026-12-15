@@ -11,7 +11,7 @@ import customtkinter as ctk
 
 from . import storage
 from . import theme as t
-from .tools import BY_ID, GROUPS, TOOLS, Tool
+from .tools import BY_ID, GROUPS, TOOLS, Skipped, Tool
 from .widgets import FileQueue, card
 
 try:
@@ -56,7 +56,8 @@ class ToolPage(ctk.CTkFrame):
         sub = tool.subtitle + ("  " + " ".join(tool.notes) if tool.notes else "")
         ctk.CTkLabel(head, text=sub, font=t.font(14), text_color=t.MUTED, anchor="w").pack(anchor="w", pady=(2, 0))
 
-        self.queue = FileQueue(self, tool.exts, ordering=tool.ordering, on_change=self._on_files)
+        self.queue = FileQueue(self, tool.exts, ordering=tool.ordering, on_change=self._on_files,
+                               folder_first=tool.folder_first, badges=tool.badges)
         self.queue.grid(row=1, column=0, sticky="nsew")
 
         row = 2
@@ -146,16 +147,17 @@ class ToolPage(ctk.CTkFrame):
         except ValueError as e:
             self._set_status(str(e), t.ERROR)
             return
+        opts["_files"], opts["_dest"] = files, self.dest
         self.running = True
         self.cancel_flag.clear()
         self.open_btn.pack_forget()
         self.run_btn.configure(state="disabled", text="Processando…")
         self.cancel_btn.pack(side="left", padx=(0, 8), before=self.run_btn)
-        self._set_status("Começando…", progress=0)
+        self._set_status(opts.pop("_status", "Começando…"), progress=0)
         threading.Thread(target=self._work, args=(files, opts), daemon=True).start()
 
     def _work(self, files, opts):
-        tool, ok, errors, notes, out_dir = self.tool, 0, [], [], None
+        tool, ok, errors, notes, out_dir, skipped = self.tool, 0, [], [], None, 0
         jobs = [files] if tool.mode == "all" else files
         for i, job in enumerate(jobs):
             if self.cancel_flag.is_set():
@@ -171,23 +173,27 @@ class ToolPage(ctk.CTkFrame):
                 if note:
                     notes.append(note)
                 storage.add_history(tool.label, name, True, detail)
+            except Skipped:
+                skipped += 1
             except Exception as e:  # mostramos qualquer falha ao usuário, sem derrubar o app
                 errors.append(f"{name}: {e}")
                 storage.add_history(tool.label, name, False, str(e)[:300])
-        self.after(0, self._finish, ok, errors, notes, out_dir, len(jobs))
+        self.after(0, self._finish, ok, errors, notes, out_dir, len(jobs), skipped)
 
-    def _finish(self, ok, errors, notes, out_dir, total):
+    def _finish(self, ok, errors, notes, out_dir, total, skipped=0):
         self.running = False
         self.cancel_btn.pack_forget()
         self.progress.set(1)
         self._on_files(self.queue.files)
-        cancelled = self.cancel_flag.is_set() and ok + len(errors) < total
+        cancelled = self.cancel_flag.is_set() and ok + len(errors) + skipped < total
         if cancelled:
             self._set_status(f"Parado. {ok} de {total} concluído(s).", t.WARN)
         elif errors:
             self._set_status(f"{ok} concluído(s), {len(errors)} com erro. {errors[0]}"[:160], t.ERROR)
         else:
             extra = f"  {notes[0]}" if len(notes) == 1 else ""
+            if skipped:
+                extra += f"  {ok} processado(s), {skipped} pulado(s) por não se aplicar."
             self._set_status(f"Pronto.{extra}", t.OK)
         if ok and out_dir and os.path.isdir(out_dir):
             self.last_dir = out_dir

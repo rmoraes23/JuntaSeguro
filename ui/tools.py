@@ -18,6 +18,10 @@ from . import theme as t
 from .widgets import Segmented, human_size
 
 
+class Skipped(Exception):
+    """O arquivo não se aplica à operação (ex.: .docx num lote de PDFs). Não conta como erro."""
+
+
 @dataclass
 class Tool:
     id: str
@@ -33,6 +37,8 @@ class Tool:
     keywords: str = ""
     options: Callable | None = None    # (frame) -> função que lê as opções (ou lança ValueError)
     short: str = ""                    # nome curto para a barra lateral (padrão: label)
+    folder_first: bool = False         # tela pensada para escolher uma pasta inteira (com subpastas)
+    badges: list[str] = field(default_factory=list)  # rótulos fixos por posição na fila
     notes: list[str] = field(default_factory=list)
 
 
@@ -250,6 +256,121 @@ def _opts_number(f):
                     "roman": style.value() == "roman", "font_name": fnt.value()}
 
 
+def _file_picker(f, row, label, filetypes, empty_text):
+    _label(f, label, row)
+    box = ctk.CTkFrame(f, fg_color="transparent")
+    box.grid(row=row, column=1, columnspan=3, sticky="w", pady=8)
+    state = {"path": ""}
+    name = ctk.CTkLabel(box, text=empty_text, font=t.font(13), text_color=t.MUTED)
+
+    def pick():
+        p = filedialog.askopenfilename(title=label, filetypes=filetypes)
+        if p:
+            state["path"] = p
+            name.configure(text=os.path.basename(p), text_color=t.INK)
+    ctk.CTkButton(box, text="Escolher", height=34, width=96, corner_radius=10, font=t.font(13),
+                  fg_color="transparent", border_width=1, border_color=t.BORDER, text_color=t.INK,
+                  hover_color=t.CARD_ALT, command=pick).pack(side="left", padx=(0, 12))
+    name.pack(side="left")
+    return state
+
+
+def _opts_sign(f):
+    cert = _file_picker(f, 0, "Certificado A1", [("Certificado A1", "*.pfx *.p12")], "Arquivo .pfx ou .p12")
+    _label(f, "Senha", 1)
+    pwd = _entry(f, 1, "Senha do certificado", show="•")
+    visible = ctk.BooleanVar(value=True)
+    ctk.CTkCheckBox(f, text="Selo visível na última página", variable=visible, font=t.font(13),
+                    text_color=t.INK, fg_color=t.ACCENT, hover_color=t.ACCENT_HOVER).grid(
+        row=1, column=2, sticky="w", pady=8)
+    _label(f, "Motivo e local", 2)
+    reason = _entry(f, 2, "Motivo (opcional)", width=260)
+    place = _entry(f, 2, "Cidade, UF (opcional)", width=200, col=2)
+    _hint(f, "Assinatura PAdES com SHA-256, feita no computador. Sem internet não há carimbo de tempo: "
+             "vale a data do relógio do Windows. A senha não é guardada.", 3)
+
+    def read():
+        if not cert["path"]:
+            raise ValueError("Escolha o arquivo do certificado (.pfx).")
+        signer = core.load_certificate(cert["path"], pwd.get())
+        return {"pfx": cert["path"], "password": pwd.get(), "reason": reason.get().strip(),
+                "location": place.get().strip(), "visible": visible.get(),
+                "_status": f"Assinando como {core.certificate_owner(signer)}"}
+    return read
+
+
+def _opts_ocr(f):
+    _label(f, "Idioma", 0)
+    lang = _seg(f, 0, {"por": "Português", "por+eng": "Português e inglês", "eng": "Inglês"}, "por")
+    skip = ctk.BooleanVar(value=True)
+    _label(f, "Páginas", 1)
+    ctk.CTkCheckBox(f, text="Pular páginas que já têm texto", variable=skip, font=t.font(13),
+                    text_color=t.INK, fg_color=t.ACCENT, hover_color=t.ACCENT_HOVER).grid(
+        row=1, column=1, columnspan=3, sticky="w", pady=8)
+    _hint(f, "Usa o Tesseract instalado no computador. As páginas escaneadas ganham uma camada de texto "
+             "invisível: dá para buscar (Ctrl+F) e copiar.", 2)
+    return lambda: {"language": lang.value(), "skip": skip.get()}
+
+
+BATCH_OPS = {
+    "compress": ("Comprimir", [".pdf"]),
+    "metadata": ("Limpar metadados", [".pdf"]),
+    "pdfa": ("PDF/A", [".pdf"]),
+    "ocr": ("OCR", [".pdf"]),
+    "pdf2word": ("PDF para Word", [".pdf"]),
+    "word2pdf": ("Word para PDF", [".docx"]),
+}
+
+
+def _opts_batch(f):
+    _label(f, "Operação", 0)
+    op = _seg(f, 0, {k: v[0] for k, v in BATCH_OPS.items()}, "compress")
+    _hint(f, "Escolha uma pasta: o app inclui as subpastas. Arquivos que não servem para a operação são "
+             "pulados. Com outro destino, a estrutura de pastas é recriada lá.", 1)
+    return lambda: {"op": op.value()}
+
+
+def _run_sign(src, folder, o):
+    out = core.sign_pdf(src, _out(src, folder, "_assinado.pdf"), o["pfx"], o["password"],
+                        o["reason"], o["location"], o["visible"])
+    return [out], None
+
+
+def _run_ocr(src, folder, o):
+    out = _out(src, folder, "_ocr.pdf")
+    n = core.ocr_pdf(src, out, language=o["language"], skip_text_pages=o["skip"])
+    return [out], f"{n} página(s) reconhecida(s)" if n else "já tinha texto em todas as páginas"
+
+
+def _run_compare(files, folder, o):
+    if len(files) != 2:
+        raise ValueError("Coloque exatamente 2 PDFs: o original em 1º e a nova versão em 2º.")
+    out = unique_path(folder, f"Comparacao_{Path(files[0]).stem}_x_{Path(files[1]).stem}.pdf")
+    r = core.compare_pdfs(files[0], files[1], out)
+    if not r["removed"] and not r["added"]:
+        return [out], "nenhuma diferença no texto"
+    return [out], f"{r['removed']} palavra(s) saíram, {r['added']} entraram"
+
+
+def _run_tables(src, folder, o):
+    out = _out(src, folder, "_tabelas.xlsx")
+    n = core.extract_tables(src, out)
+    return [out], f"{n} tabela(s)"
+
+
+def _run_batch(src, folder, o):
+    label, exts = BATCH_OPS[o["op"]]
+    if Path(src).suffix.lower() not in exts:
+        raise Skipped(f"{label} não se aplica a {Path(src).suffix}")
+    files = o.get("_files") or [src]
+    if o.get("_dest"):
+        root = os.path.commonpath([str(Path(x).parent) for x in files])
+        folder = str(Path(o["_dest"]) / Path(src).parent.relative_to(root))
+        os.makedirs(folder, exist_ok=True)
+    defaults = {"compress": {"level": "medium"}, "ocr": {"language": "por", "skip": True}}
+    return BY_ID[o["op"]].run(src, folder, defaults.get(o["op"], {}))
+
+
 # ── execução ──
 
 def _run_compress(src, folder, o):
@@ -289,6 +410,18 @@ TOOLS: list[Tool] = [
          "Exportar {n} como imagens", _run_pdf2img, is_new=True, keywords="png jpg foto exportar",
          options=_opts_pdf2img),
 
+    Tool("tables", "Converter", "Tabelas para Excel", "Copie as tabelas do PDF para uma planilha .xlsx.",
+         [".pdf"], "Extrair tabelas de {n}", _run_tables, is_new=True, keywords="xlsx planilha excel tabela"),
+    Tool("pdfa", "Converter", "PDF/A para arquivo", "Converta para PDF/A-2b, o formato de arquivamento de longo prazo.",
+         [".pdf"], "Converter {n} para PDF/A",
+         lambda s, d, o: ([core.convert_to_pdfa(s, _out(s, d, "_pdfa.pdf"))], None),
+         short="PDF/A", is_new=True, keywords="arquivamento arquivo longo prazo iso",
+         notes=["Precisa do Ghostscript instalado."]),
+    Tool("ocr", "Converter", "OCR: texto pesquisável", "Reconheça o texto de PDFs escaneados.", [".pdf"],
+         "Reconhecer texto em {n}", _run_ocr, short="OCR", is_new=True,
+         keywords="escaneado scan reconhecer texto pesquisar", options=_opts_ocr,
+         notes=["Precisa do Tesseract instalado."]),
+
     Tool("merge", "Organizar", "Juntar PDFs", "Una vários PDFs. A ordem da fila é a ordem do arquivo final.",
          [".pdf"], "Juntar {n} arquivos",
          lambda fs, d, o: ([core.merge_pdfs(fs, unique_path(d, _final_name(o, "Juntado")))], None),
@@ -304,6 +437,18 @@ TOOLS: list[Tool] = [
     Tool("compress", "Organizar", "Comprimir PDF", "Diminua o tamanho mantendo a leitura confortável.", [".pdf"],
          "Comprimir {n}", _run_compress, keywords="reduzir tamanho email", options=_opts_compress),
 
+    Tool("compare", "Organizar", "Comparar PDFs",
+         "Veja o que mudou entre duas versões. Coloque o original em 1º e a nova versão em 2º.", [".pdf"],
+         "Comparar", _run_compare, mode="all", ordering=True, is_new=True, badges=["Original", "Nova versão"],
+         keywords="diferença versão mudanças contrato revisão"),
+    Tool("batch", "Organizar", "Processar pasta inteira", "Aplique uma operação a todos os arquivos de uma pasta.",
+         [".pdf", ".docx"], "Processar {n}", _run_batch, short="Processar pasta", is_new=True,
+         folder_first=True, keywords="lote pasta vários todos em massa", options=_opts_batch),
+
+    Tool("sign", "Proteger", "Assinar digitalmente",
+         "Assine com seu certificado A1 (ICP-Brasil), sem sair do computador.", [".pdf"],
+         "Assinar {n}", _run_sign, short="Assinar (A1)", is_new=True,
+         keywords="assinatura certificado icp brasil pfx a1 digital", options=_opts_sign),
     Tool("protect", "Proteger", "Proteger com senha", "Exija senha para abrir o PDF.", [".pdf"],
          "Proteger {n}",
          lambda s, d, o: ([core.encrypt_pdf(s, _out(s, d, "_protegido.pdf"), o["password"])], None),

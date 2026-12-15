@@ -60,6 +60,7 @@ def run_build():
     # --name: Nome do arquivo executável final
     # --collect-all tkinterdnd2: Garante a inclusão dos arquivos de drag & drop
     # --collect-all customtkinter: Garante a inclusão das fontes e temas do CTk
+    # --collect-all pyhanko: Garante os arquivos de dados usados na assinatura digital
     
     command = [
         "pyinstaller",
@@ -68,6 +69,8 @@ def run_build():
         "--name=SecureDocConverter",
         "--collect-all=tkinterdnd2",
         "--collect-all=customtkinter",
+        "--collect-all=pyhanko",
+        "--collect-all=pyhanko_certvalidator",
         "main.py"
     ]
     

@@ -17,6 +17,12 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 - **Limpar metadados:** remove autor, programa, datas, XMP, anexos, miniaturas e JavaScript.
 - **Imagens para PDF** e **PDF para imagens** (PNG ou JPG, 72/150/300 dpi).
 - **Girar e excluir páginas** por intervalo.
+- **Assinar digitalmente** com certificado A1 (ICP-Brasil): PAdES, SHA-256, selo visível opcional e várias assinaturas no mesmo arquivo.
+- **OCR** com Tesseract (português e inglês), pulando páginas que já têm texto.
+- **Comparar PDFs:** relatório lado a lado com palavras removidas em vermelho e adicionadas em verde.
+- **PDF/A-2b** via Ghostscript.
+- **Processar pasta inteira:** uma operação em todos os arquivos da pasta e subpastas, recriando a estrutura no destino; filas grandes viram lista sem miniaturas.
+- **Tabelas para Excel:** uma aba por tabela, números no formato brasileiro convertidos.
 - Busca de ferramentas na barra lateral (**Ctrl+K**, Enter abre a primeira).
 - Miniaturas da primeira página na fila de arquivos, com contagem de páginas e tamanho.
 - Testes automatizados do núcleo (`pytest`) e workflow de CI no GitHub Actions.
@@ -38,7 +44,7 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ### 🇺🇸 English
 
-- **Added:** LGPD redaction, metadata scrubbing, images ↔ PDF, rotate/delete pages, Ctrl+K tool search, page thumbnails, `pytest` suite and CI.
+- **Added:** A1 (ICP-Brasil) digital signatures, OCR, PDF comparison, PDF/A, whole-folder batch processing, tables to Excel, LGPD redaction, metadata scrubbing, images ↔ PDF, rotate/delete pages, Ctrl+K tool search, page thumbnails, `pytest` suite and CI.
 - **Changed:** new grouped layout; code split into `core/` and `ui/`; AES-256 encryption; stronger "extreme" compression; history moved to `%APPDATA%\SecureDoc`; outputs never overwrite existing files.
 - **Fixed:** merge on pypdf 5+, watermark and page numbers on pypdf 7, missing PyMuPDF dependency, drag and drop never enabled.
 

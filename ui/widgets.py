@@ -11,6 +11,7 @@ import customtkinter as ctk
 from . import theme as t
 
 THUMB_W, THUMB_H = 92, 118
+MAX_TILES = 24  # acima disso a fila vira lista, sem miniaturas
 _thumb_cache: dict[tuple[str, float], tuple[object, int]] = {}
 
 
@@ -69,12 +70,15 @@ class FileQueue(ctk.CTkFrame):
     """Fila de arquivos: aceita arrastar e soltar, mostra miniaturas e permite reordenar."""
 
     def __init__(self, master, extensions: list[str], ordering: bool = False,
-                 on_change=None, allow_folder: bool = True, **kw):
+                 on_change=None, allow_folder: bool = True, folder_first: bool = False,
+                 badges: list[str] | None = None, **kw):
         super().__init__(master, fg_color=t.CARD, corner_radius=16,
                          border_width=1, border_color=t.BORDER, **kw)
         self.extensions = [e.lower() for e in extensions]
         self.ordering = ordering
         self.allow_folder = allow_folder
+        self.folder_first = folder_first
+        self.badges = badges or []
         self.on_change = None
         self.files: list[str] = []
 
@@ -114,9 +118,9 @@ class FileQueue(ctk.CTkFrame):
         folder = filedialog.askdirectory(title="Escolha a pasta")
         if not folder:
             return
-        found = sorted(
-            f for e in self.extensions
-            for f in glob.glob(os.path.join(folder, f"*{e}")) + glob.glob(os.path.join(folder, f"*{e.upper()}")))
+        pattern = os.path.join(folder, "**", "*") if self.folder_first else os.path.join(folder, "*")
+        found = sorted(f for f in glob.glob(pattern, recursive=self.folder_first)
+                       if Path(f).suffix.lower() in self.extensions and not Path(f).name.startswith("~$"))
         if found:
             self.add(found)
         else:
@@ -178,32 +182,59 @@ class FileQueue(ctk.CTkFrame):
                      text_color=t.MUTED).pack(pady=(2, 12))
         row = ctk.CTkFrame(inner, fg_color="transparent")
         row.pack()
-        ctk.CTkButton(row, text="Escolher arquivos", height=40, corner_radius=10, font=t.font(14, True),
-                      fg_color=t.ACCENT, hover_color=t.ACCENT_HOVER, command=self.pick_files).pack(side="left")
+        primary = dict(height=40, corner_radius=10, font=t.font(14, True), fg_color=t.ACCENT,
+                       hover_color=t.ACCENT_HOVER)
+        ghost = dict(height=40, corner_radius=10, font=t.font(14), fg_color="transparent", border_width=1,
+                     border_color=t.BORDER, text_color=t.INK, hover_color=t.CARD_ALT)
+        if self.folder_first:
+            ctk.CTkButton(row, text="Escolher pasta", command=self.pick_folder, **primary).pack(side="left")
+            ctk.CTkButton(row, text="Escolher arquivos", command=self.pick_files, **ghost).pack(
+                side="left", padx=(8, 0))
+            return
+        ctk.CTkButton(row, text="Escolher arquivos", command=self.pick_files, **primary).pack(side="left")
         if self.allow_folder:
-            ctk.CTkButton(row, text="Escolher pasta", height=40, corner_radius=10, font=t.font(14),
-                          fg_color="transparent", border_width=1, border_color=t.BORDER, text_color=t.INK,
-                          hover_color=t.CARD_ALT, command=self.pick_folder).pack(side="left", padx=(8, 0))
+            ctk.CTkButton(row, text="Escolher pasta", command=self.pick_folder, **ghost).pack(
+                side="left", padx=(8, 0))
 
     def _tiles(self):
-        strip = ctk.CTkScrollableFrame(self.body, orientation="horizontal", fg_color="transparent", height=222,
-                                       scrollbar_button_color=t.BORDER, scrollbar_button_hover_color=t.MUTED)
+        compact = len(self.files) > MAX_TILES
+        if compact:
+            strip = ctk.CTkScrollableFrame(self.body, fg_color="transparent",
+                                           scrollbar_button_color=t.BORDER, scrollbar_button_hover_color=t.MUTED)
+        else:
+            strip = ctk.CTkScrollableFrame(self.body, orientation="horizontal", fg_color="transparent", height=222,
+                                           scrollbar_button_color=t.BORDER, scrollbar_button_hover_color=t.MUTED)
         strip.grid(row=0, column=0, sticky="nsew")
         total_pages, total_bytes = 0, 0
         for i, path in enumerate(self.files):
-            img, pages = _thumbnail(path)
             size = os.path.getsize(path)
-            total_pages += pages
             total_bytes += size
+            if compact:
+                self._row(strip, i, path, size)
+                continue
+            img, pages = _thumbnail(path)
+            total_pages += pages
             self._tile(strip, i, path, img, pages, size)
         noun = "arquivo" if len(self.files) == 1 else "arquivos"
         parts = [f"{len(self.files)} {noun}"]
         if total_pages:
             parts.append(f"{total_pages} páginas" if total_pages != 1 else "1 página")
         parts.append(human_size(total_bytes))
-        if self.ordering and len(self.files) > 1:
+        if self.ordering and len(self.files) > 1 and not self.badges:
             parts.append("a ordem abaixo é a ordem final")
         self.count_label.configure(text="  ·  ".join(parts))
+
+    def _row(self, master, i, path, size):
+        """Linha simples (sem miniatura) para filas grandes, como uma pasta inteira."""
+        row = ctk.CTkFrame(master, fg_color="transparent")
+        row.pack(fill="x", padx=6)
+        ctk.CTkLabel(row, text=Path(path).suffix.upper().lstrip("."), width=44, font=t.font(11, True),
+                     text_color=t.MUTED).pack(side="left")
+        ctk.CTkLabel(row, text=path, font=t.font(13), text_color=t.INK, anchor="w").pack(
+            side="left", fill="x", expand=True)
+        ctk.CTkLabel(row, text=human_size(size), font=t.font(12), text_color=t.MUTED).pack(side="left", padx=8)
+        ctk.CTkButton(row, text="✕", width=30, height=26, corner_radius=8, font=t.font(13), fg_color="transparent",
+                      text_color=t.MUTED, hover_color=t.CARD_ALT, command=lambda: self._remove(i)).pack(side="left")
 
     def _tile(self, master, i, path, img, pages, size):
         tile = ctk.CTkFrame(master, fg_color=t.CARD, corner_radius=14, border_width=1,
@@ -220,7 +251,8 @@ class FileQueue(ctk.CTkFrame):
             ctk.CTkLabel(thumb, text=label, font=t.font(18, True), text_color=t.MUTED).place(
                 relx=0.5, rely=0.5, anchor="center")
         if self.ordering:
-            ctk.CTkLabel(thumb, text=str(i + 1), width=26, height=26, corner_radius=13,
+            badge = self.badges[i] if i < len(self.badges) else str(i + 1)
+            ctk.CTkLabel(thumb, text=badge, width=26, height=26, corner_radius=13,
                          fg_color=t.INK, text_color=t.CARD, font=t.font(12, True)).place(x=8, y=8)
 
         name = Path(path).name
