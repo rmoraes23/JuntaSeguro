@@ -23,7 +23,7 @@ def convert_to_pdfa(input_path: str, output_path: str) -> str:
     gs = find_ghostscript()
     if not gs:
         raise RuntimeError("A conversão para PDF/A precisa do Ghostscript instalado (ghostscript.com). "
-                           "Instale e abra o SecureDoc de novo.")
+                           "Instale e abra o JuntaSeguro de novo.")
     cmd = [
         gs, "-dPDFA=2", "-dBATCH", "-dNOPAUSE", "-dNOSAFER", "-dQUIET",
         "-sDEVICE=pdfwrite", "-dPDFACompatibilityPolicy=1",

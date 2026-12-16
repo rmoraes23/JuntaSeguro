@@ -38,7 +38,7 @@ def open_folder(path: str):
 class ToolPage(ctk.CTkFrame):
     """Tela genérica de uma ferramenta: fila de arquivos, opções e barra de ação."""
 
-    def __init__(self, master, app: "SecureDocApp", tool: Tool):
+    def __init__(self, master, app: "JuntaSeguroApp", tool: Tool):
         super().__init__(master, fg_color="transparent")
         self.app, self.tool = app, tool
         self.dest: str | None = None
@@ -201,7 +201,7 @@ class ToolPage(ctk.CTkFrame):
         self.app.refresh_history()
 
 
-class SecureDocApp(*_Base):
+class JuntaSeguroApp(*_Base):
     def __init__(self):
         super().__init__()
         if TkinterDnD is not None:
@@ -245,7 +245,7 @@ class SecureDocApp(*_Base):
 
         brand = ctk.CTkFrame(side, fg_color="transparent")
         brand.grid(row=0, column=0, sticky="ew", padx=18, pady=(20, 14))
-        ctk.CTkLabel(brand, text="S", width=34, height=34, corner_radius=10, fg_color=t.ACCENT,
+        ctk.CTkLabel(brand, text="J", width=34, height=34, corner_radius=10, fg_color=t.ACCENT,
                      text_color="#FFFFFF", font=t.font(17, True)).pack(side="left")
         ctk.CTkLabel(brand, text=t.APP_NAME, font=t.font(19, True), text_color="#FFFFFF").pack(side="left", padx=10)
 
@@ -471,4 +471,4 @@ class SecureDocApp(*_Base):
 
 
 def run():
-    SecureDocApp().mainloop()
+    JuntaSeguroApp().mainloop()

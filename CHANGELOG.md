@@ -1,4 +1,4 @@
-# 📋 Changelog — SecureDoc Converter
+# 📋 Changelog — JuntaSeguro (antigo SecureDoc Converter)
 
 All notable changes to this project will be documented in this file.
 Todas as alterações notáveis deste projeto serão documentadas neste arquivo.
@@ -28,11 +28,12 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 - Testes automatizados do núcleo (`pytest`) e workflow de CI no GitHub Actions.
 
 #### Alterado
+- **O app agora se chama JuntaSeguro** (antes SecureDoc Converter). O executável passa a ser `JuntaSeguro.exe`, e a pasta de dados antiga é renomeada automaticamente, sem perder o histórico.
 - **Layout novo:** barra lateral grafite agrupada (Converter, Organizar, Proteger, Personalizar), cartões claros, um botão de ação que diz o que vai fazer ("Juntar 4 arquivos") e tema claro/escuro lembrado entre sessões.
 - Código dividido em `core/` (funções puras e testáveis) e `ui/` (interface). `main.py` virou só o ponto de entrada.
 - **Proteger PDF** agora usa **AES-256** (antes RC4, o padrão do pypdf) e pede confirmação da senha.
 - **Comprimir** no nível máximo também reduz a resolução das imagens e mostra quanto o arquivo diminuiu.
-- Histórico e preferências agora ficam em `%APPDATA%\SecureDoc` (antes ficavam na pasta temporária do `.exe` e se perdiam).
+- Histórico e preferências agora ficam em `%APPDATA%\JuntaSeguro` (antes ficavam na pasta temporária do `.exe` e se perdiam).
 - Nenhum resultado sobrescreve arquivo existente: o app cria `nome (2).pdf`.
 
 #### Corrigido
@@ -45,7 +46,7 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 ### 🇺🇸 English
 
 - **Added:** A1 (ICP-Brasil) digital signatures, OCR, PDF comparison, PDF/A, whole-folder batch processing, tables to Excel, LGPD redaction, metadata scrubbing, images ↔ PDF, rotate/delete pages, Ctrl+K tool search, page thumbnails, `pytest` suite and CI.
-- **Changed:** new grouped layout; code split into `core/` and `ui/`; AES-256 encryption; stronger "extreme" compression; history moved to `%APPDATA%\SecureDoc`; outputs never overwrite existing files.
+- **Changed:** app renamed to JuntaSeguro (`JuntaSeguro.exe`); new grouped layout; code split into `core/` and `ui/`; AES-256 encryption; stronger "extreme" compression; history moved to `%APPDATA%\JuntaSeguro`; outputs never overwrite existing files.
 - **Fixed:** merge on pypdf 5+, watermark and page numbers on pypdf 7, missing PyMuPDF dependency, drag and drop never enabled.
 
 ---

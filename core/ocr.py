@@ -47,7 +47,7 @@ def ocr_pdf(input_path: str, output_path: str, language: str = "por", dpi: int =
     if not tessdata:
         raise RuntimeError(
             "O OCR precisa do Tesseract instalado. No Windows, instale o Tesseract (UB Mannheim) "
-            "marcando o idioma Português e abra o SecureDoc de novo.")
+            "marcando o idioma Português e abra o JuntaSeguro de novo.")
     langs = available_languages(tessdata)
     missing = [lang for lang in language.split("+") if lang not in langs]
     if missing:

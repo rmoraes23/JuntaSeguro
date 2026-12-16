@@ -1,5 +1,5 @@
 """
-SecureDoc - Suíte de documentos PDF e Word 100% offline.
+JuntaSeguro - Suíte de documentos PDF e Word 100% offline.
 Desenvolvido por Raoni Moraes.
 
 Ponto de entrada. As funções de PDF ficam em core/ e a interface em ui/.

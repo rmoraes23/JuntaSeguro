@@ -1,4 +1,4 @@
-"""Núcleo do SecureDoc: funções puras de PDF/Word, sem interface gráfica.
+"""Núcleo do JuntaSeguro: funções puras de PDF/Word, sem interface gráfica.
 
 Tudo aqui roda 100% offline e pode ser testado sem abrir a janela.
 """

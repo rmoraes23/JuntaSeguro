@@ -1,1 +1,1 @@
-"""Interface gráfica do SecureDoc (customtkinter)."""
+"""Interface gráfica do JuntaSeguro (customtkinter)."""

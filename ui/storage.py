@@ -8,14 +8,14 @@ from .theme import data_dir
 
 HISTORY_FILE = data_dir() / "historico.jsonl"
 SETTINGS_FILE = data_dir() / "preferencias.json"
-LOG_FILE = data_dir() / "securedoc.log"
+LOG_FILE = data_dir() / "juntaseguro.log"
 
 logging.basicConfig(
     filename=str(LOG_FILE), filemode="a", encoding="utf-8",
     format="%(asctime)s | %(levelname)s | %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S", level=logging.INFO,
 )
-logger = logging.getLogger("SecureDoc")
+logger = logging.getLogger("JuntaSeguro")
 
 
 def add_history(tool: str, source: str, ok: bool, detail: str = "") -> dict:

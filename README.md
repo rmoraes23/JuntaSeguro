@@ -1,4 +1,6 @@
-# 🔒 SecureDoc Converter
+# 🔒 JuntaSeguro
+
+*Antigo SecureDoc Converter.*
 
 <div align="center">
 
@@ -39,7 +41,7 @@ This project provides a **100% local and offline desktop suite** built in Python
 
 ## ⚙️ How to Use
 
-Download `SecureDocConverter.exe` from [Releases](https://github.com/rmoraes23/SecureDocConverter/releases) and double-click it. To run from source:
+Download `JuntaSeguro.exe` from [Releases](https://github.com/rmoraes23/SecureDocConverter/releases) and double-click it. To run from source:
 ```bash
 pip install -r requirements.txt
 python main.py
@@ -69,7 +71,7 @@ Conversores online de documentos exigem que você **faça upload dos seus arquiv
 
 ## ✅ A Solução
 
-**SecureDoc Converter** é uma aplicação desktop que converte documentos entre **WORD (.docx)** e **PDF (.pdf)** de forma 100% local. Nenhum dado sai do seu computador.
+**JuntaSeguro** é uma aplicação desktop que converte, organiza, protege e assina documentos PDF e Word de forma 100% local. Nenhum dado sai do seu computador.
 
 ---
 
@@ -119,7 +121,7 @@ Além disso: arrastar e soltar em qualquer tela, busca de ferramentas com **Ctrl
 Se você quer apenas usar o programa sem precisar instalar o Python ou configurar códigos:
 
 1. Acesse a seção de [**Releases**](https://github.com/rmoraes23/SecureDocConverter/releases) do repositório.
-2. Baixe o arquivo executável mais recente: `SecureDocConverter.exe`.
+2. Baixe o arquivo executável mais recente: `JuntaSeguro.exe` (versões até a 3.1 se chamam `SecureDocConverter.exe`).
 3. Salve em qualquer pasta do seu computador e dê um **clique duplo** para abrir!
 
 > [!NOTE]
@@ -204,7 +206,7 @@ SecureDocConverter/
 ```
 
 - Para criar uma ferramenta nova, escreva a função em `core/` e acrescente um `Tool` em `ui/tools.py`.
-- O histórico e as preferências ficam em `%APPDATA%\SecureDoc` no Windows (antes ficavam na pasta temporária do `.exe` e se perdiam).
+- O histórico e as preferências ficam em `%APPDATA%\JuntaSeguro` no Windows (antes ficavam na pasta temporária do `.exe` e se perdiam).
 - Rodar os testes: `pip install -r requirements-dev.txt` e depois `pytest`.
 
 ---

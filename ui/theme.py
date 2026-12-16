@@ -9,7 +9,7 @@ from pathlib import Path
 
 import customtkinter as ctk
 
-APP_NAME = "SecureDoc"
+APP_NAME = "JuntaSeguro"
 APP_VERSION = "4.0.0"
 
 ACCENT = "#3157F6"
@@ -45,13 +45,28 @@ def font(size: int = 14, bold: bool = False) -> ctk.CTkFont:
                        weight="bold" if bold else "normal")
 
 
-def data_dir() -> Path:
-    """Pasta persistente do usuário (fora da pasta temporária do .exe)."""
+def _data_root() -> Path:
     if sys.platform == "win32" and os.environ.get("APPDATA"):
-        base = Path(os.environ["APPDATA"]) / "SecureDoc"
-    elif sys.platform == "darwin":
-        base = Path.home() / "Library" / "Application Support" / "SecureDoc"
-    else:
-        base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "securedoc"
+        return Path(os.environ["APPDATA"])
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support"
+    return Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+
+
+def data_dir() -> Path:
+    """Pasta persistente do usuário (fora da pasta temporária do .exe).
+
+    O app se chamava SecureDoc: se a pasta antiga existir, ela é renomeada
+    para manter o histórico e as preferências.
+    """
+    root = _data_root()
+    lower = sys.platform not in ("win32", "darwin")
+    base = root / ("juntaseguro" if lower else "JuntaSeguro")
+    old = root / ("securedoc" if lower else "SecureDoc")
+    if not base.exists() and old.is_dir():
+        try:
+            old.rename(base)
+        except OSError:
+            pass
     base.mkdir(parents=True, exist_ok=True)
     return base
