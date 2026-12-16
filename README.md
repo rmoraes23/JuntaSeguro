@@ -41,7 +41,7 @@ This project provides a **100% local and offline desktop suite** built in Python
 
 ## ⚙️ How to Use
 
-Download `JuntaSeguro.exe` from [Releases](https://github.com/rmoraes23/SecureDocConverter/releases) and double-click it. To run from source:
+Download `JuntaSeguro.exe` from [Releases](https://github.com/rmoraes23/JuntaSeguro/releases) and double-click it. To run from source:
 ```bash
 pip install -r requirements.txt
 python main.py
@@ -120,7 +120,7 @@ Além disso: arrastar e soltar em qualquer tela, busca de ferramentas com **Ctrl
 ### 💻 Para Usuários (Download Direto no Windows)
 Se você quer apenas usar o programa sem precisar instalar o Python ou configurar códigos:
 
-1. Acesse a seção de [**Releases**](https://github.com/rmoraes23/SecureDocConverter/releases) do repositório.
+1. Acesse a seção de [**Releases**](https://github.com/rmoraes23/JuntaSeguro/releases) do repositório.
 2. Baixe o arquivo executável mais recente: `JuntaSeguro.exe` (versões até a 3.1 se chamam `SecureDocConverter.exe`).
 3. Salve em qualquer pasta do seu computador e dê um **clique duplo** para abrir!
 
@@ -144,8 +144,8 @@ Se você quer rodar o projeto localmente em ambiente de desenvolvimento:
 #### Passos
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/rmoraes23/SecureDocConverter.git
-cd SecureDocConverter
+git clone https://github.com/rmoraes23/JuntaSeguro.git
+cd JuntaSeguro
 
 # 2. Instale as dependências
 pip install -r requirements.txt
@@ -183,7 +183,7 @@ O arquivo `.exe` será gerado automaticamente dentro da pasta `dist/`.
 ## 🏗️ Arquitetura
 
 ```
-SecureDocConverter/
+JuntaSeguro/
 ├── main.py            # Ponto de entrada
 ├── core/              # Funções de PDF/Word puras, sem interface (testáveis)
 │   ├── convert.py     # Word ↔ PDF, imagens ↔ PDF
