@@ -1,0 +1,22 @@
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências do núcleo
+        # docx2pdf e a interface só rodam no Windows; os testes cobrem core/ (com OCR e PDF/A).
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-por ghostscript
+          pip install "pypdf>=5" cryptography "PyMuPDF>=1.24.10" "reportlab>=4.1" "Pillow>=10" pdf2docx "pyHanko>=0.25" "openpyxl>=3.1" pytest
+      - name: Rodar testes
+        run: pytest -q

@@ -1,10 +1,53 @@
-# 📋 Changelog — SecureDoc Converter
+# 📋 Changelog — JuntaSeguro (antigo SecureDoc Converter)
 
 All notable changes to this project will be documented in this file.
 Todas as alterações notáveis deste projeto serão documentadas neste arquivo.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/) e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+---
+
+## [4.0.0] — 2026-12-15
+
+### 🇧🇷 Português
+
+#### Adicionado
+- **Ocultar dados (LGPD):** apaga de verdade CPF, CNPJ, e-mail, telefone e termos livres do PDF, cobrindo com tarja preta.
+- **Limpar metadados:** remove autor, programa, datas, XMP, anexos, miniaturas e JavaScript.
+- **Imagens para PDF** e **PDF para imagens** (PNG ou JPG, 72/150/300 dpi).
+- **Girar e excluir páginas** por intervalo.
+- **Assinar digitalmente** com certificado A1 (ICP-Brasil): PAdES, SHA-256, selo visível opcional e várias assinaturas no mesmo arquivo.
+- **OCR** com Tesseract (português e inglês), pulando páginas que já têm texto.
+- **Comparar PDFs:** relatório lado a lado com palavras removidas em vermelho e adicionadas em verde.
+- **PDF/A-2b** via Ghostscript.
+- **Processar pasta inteira:** uma operação em todos os arquivos da pasta e subpastas, recriando a estrutura no destino; filas grandes viram lista sem miniaturas.
+- **Tabelas para Excel:** uma aba por tabela, números no formato brasileiro convertidos.
+- Busca de ferramentas na barra lateral (**Ctrl+K**, Enter abre a primeira).
+- Miniaturas da primeira página na fila de arquivos, com contagem de páginas e tamanho.
+- Testes automatizados do núcleo (`pytest`) e workflow de CI no GitHub Actions.
+
+#### Alterado
+- **O app agora se chama JuntaSeguro** (antes SecureDoc Converter). O executável passa a ser `JuntaSeguro.exe`, e a pasta de dados antiga é renomeada automaticamente, sem perder o histórico.
+- **Layout novo:** barra lateral grafite agrupada (Converter, Organizar, Proteger, Personalizar), cartões claros, um botão de ação que diz o que vai fazer ("Juntar 4 arquivos") e tema claro/escuro lembrado entre sessões.
+- Código dividido em `core/` (funções puras e testáveis) e `ui/` (interface). `main.py` virou só o ponto de entrada.
+- **Proteger PDF** agora usa **AES-256** (antes RC4, o padrão do pypdf) e pede confirmação da senha.
+- **Comprimir** no nível máximo também reduz a resolução das imagens e mostra quanto o arquivo diminuiu.
+- Histórico e preferências agora ficam em `%APPDATA%\JuntaSeguro` (antes ficavam na pasta temporária do `.exe` e se perdiam).
+- Nenhum resultado sobrescreve arquivo existente: o app cria `nome (2).pdf`.
+
+#### Corrigido
+- **Juntar PDFs** quebrava em instalações novas (`PdfMerger` não existe no pypdf 5+).
+- **Marca d'água** e **Numerar páginas** quebravam no pypdf 7.
+- **Comprimir** dependia do PyMuPDF, que faltava no `requirements.txt`.
+- **Arrastar e soltar** nunca funcionava: a janela não inicializava o tkdnd.
+- O título da tela de cada ferramenta de PDF mostrava `['.pdf']` no lugar do ícone.
+
+### 🇺🇸 English
+
+- **Added:** A1 (ICP-Brasil) digital signatures, OCR, PDF comparison, PDF/A, whole-folder batch processing, tables to Excel, LGPD redaction, metadata scrubbing, images ↔ PDF, rotate/delete pages, Ctrl+K tool search, page thumbnails, `pytest` suite and CI.
+- **Changed:** app renamed to JuntaSeguro (`JuntaSeguro.exe`); new grouped layout; code split into `core/` and `ui/`; AES-256 encryption; stronger "extreme" compression; history moved to `%APPDATA%\JuntaSeguro`; outputs never overwrite existing files.
+- **Fixed:** merge on pypdf 5+, watermark and page numbers on pypdf 7, missing PyMuPDF dependency, drag and drop never enabled.
 
 ---
 

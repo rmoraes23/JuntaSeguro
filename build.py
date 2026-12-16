@@ -1,5 +1,5 @@
 """
-Script de empacotamento PyInstaller para o SecureDoc Converter.
+Script de empacotamento PyInstaller para o JuntaSeguro.
 Compila todo o projeto em um executável (.exe) autônomo.
 """
 
@@ -36,14 +36,14 @@ def clean_previous_builds():
             except PermissionError as pe:
                 print(f"\n[Aviso] Nao foi possivel remover o diretorio '{d}' devido a falta de permissao.")
                 print("   Isso geralmente significa que:")
-                print("   1. O aplicativo 'SecureDocConverter.exe' ou um processo Python ainda está em execução.")
+                print("   1. O aplicativo 'JuntaSeguro.exe' ou um processo Python ainda está em execução.")
                 print("   2. A pasta está aberta no Windows Explorer ou sendo escaneada pelo antivírus.")
                 print("   Por favor, feche a aplicação e tente novamente. Se o erro persistir, tente deletar a pasta manualmente.\n")
                 raise pe
             except Exception as e:
                 print(f"Erro ao remover '{d}': {e}")
     
-    spec_file = "SecureDocConverter.spec"
+    spec_file = "JuntaSeguro.spec"
     if os.path.exists(spec_file):
         try:
             os.remove(spec_file)
@@ -60,14 +60,17 @@ def run_build():
     # --name: Nome do arquivo executável final
     # --collect-all tkinterdnd2: Garante a inclusão dos arquivos de drag & drop
     # --collect-all customtkinter: Garante a inclusão das fontes e temas do CTk
+    # --collect-all pyhanko: Garante os arquivos de dados usados na assinatura digital
     
     command = [
         "pyinstaller",
         "--noconsole",
         "--onefile",
-        "--name=SecureDocConverter",
+        "--name=JuntaSeguro",
         "--collect-all=tkinterdnd2",
         "--collect-all=customtkinter",
+        "--collect-all=pyhanko",
+        "--collect-all=pyhanko_certvalidator",
         "main.py"
     ]
     
@@ -76,7 +79,7 @@ def run_build():
     print("\n" + "="*50)
     print("COMPILAÇÃO CONCLUÍDA COM SUCESSO!")
     print("O executável autônomo está disponível na pasta 'dist/':")
-    print(os.path.abspath("dist/SecureDocConverter.exe"))
+    print(os.path.abspath("dist/JuntaSeguro.exe"))
     print("="*50)
 
 if __name__ == "__main__":
