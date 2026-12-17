@@ -3,12 +3,15 @@ name: Release (Windows .exe)
 # Gera o JuntaSeguro.exe numa máquina Windows do GitHub.
 # - Ao criar uma tag v* (ex.: v4.0.0): anexa o .exe a uma release em RASCUNHO,
 #   que só fica pública quando alguém clicar em "Publish release".
-# - Pela aba Actions (Run workflow): só gera o .exe como artefato para baixar e testar.
+# - Pela aba Actions (Run workflow) ou num PR que mexa no build: só gera o .exe
+#   como artefato para baixar e testar.
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+  pull_request:
+    paths: ["build.py", "requirements.txt", ".github/workflows/release.yml"]
 
 permissions:
   contents: write
