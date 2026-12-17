@@ -1,15 +1,20 @@
 name: Release (Windows .exe)
 
 # Gera o JuntaSeguro.exe numa máquina Windows do GitHub.
-# - Ao criar uma tag v* (ex.: v4.0.0): anexa o .exe a uma release em RASCUNHO,
-#   que só fica pública quando alguém clicar em "Publish release".
-# - Pela aba Actions (Run workflow) ou num PR que mexa no build: só gera o .exe
-#   como artefato para baixar e testar.
+# - Aba Actions > Release (Windows .exe) > Run workflow, informando a versão
+#   (ex.: v4.0.0): cria uma release em RASCUNHO com o .exe e as notas do CHANGELOG.
+#   Ela só fica pública quando alguém clicar em "Publish release".
+#   A tag é criada pelo GitHub quando a release é publicada.
+# - Num PR que mexa no build (ou Run workflow com a versão em branco): só gera
+#   o .exe como artefato para baixar e testar.
 
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão da release, ex.: v4.0.0 (em branco = só gerar o .exe)"
+        required: false
+        default: ""
   pull_request:
     paths: ["build.py", "requirements.txt", ".github/workflows/release.yml"]
 
@@ -38,11 +43,27 @@ jobs:
         with:
           name: JuntaSeguro-exe
           path: dist/JuntaSeguro.exe
-      - name: Anexar à release (rascunho)
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Definir versão
+        id: ver
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then V="${{ inputs.versao }}";
+          else V=""; fi
+          echo "tag=$V" >> "$GITHUB_OUTPUT"
+      - name: Notas da versão (do CHANGELOG)
+        if: steps.ver.outputs.tag != ''
+        shell: bash
+        run: |
+          V="${{ steps.ver.outputs.tag }}"; V="${V#v}"
+          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on {print}' CHANGELOG.md > notas.md
+          printf '\n---\nBaixe o **JuntaSeguro.exe** abaixo e dê um clique duplo. OCR precisa do Tesseract e PDF/A do Ghostscript instalados.\n' >> notas.md
+      - name: Criar release em rascunho com o .exe
+        if: steps.ver.outputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
           draft: true
-          name: JuntaSeguro ${{ github.ref_name }}
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: JuntaSeguro ${{ steps.ver.outputs.tag }}
+          body_path: notas.md
           files: dist/JuntaSeguro.exe
-          generate_release_notes: false
